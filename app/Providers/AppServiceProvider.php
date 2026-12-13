@@ -2,6 +2,12 @@
 
 namespace App\Providers;
 
+use App\Domain\Empresa\CurrentEmpresa;
+use App\Domain\Face\FaceVerifier;
+use App\Domain\Face\FakeFaceVerifier;
+use App\Domain\Face\RemoteFaceVerifier;
+use App\Domain\Geo\FakeLocationValidator;
+use App\Domain\Geo\LocationValidator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +17,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(CurrentEmpresa::class);
+
+        if ($this->app->environment('testing')) {
+            $this->app->singleton(FaceVerifier::class, FakeFaceVerifier::class);
+        } else {
+            $this->app->singleton(FaceVerifier::class, RemoteFaceVerifier::class);
+        }
+
+        // Temporary until the punch flow is wired to the real geofence validator.
+        $this->app->singleton(LocationValidator::class, FakeLocationValidator::class);
     }
 
     /**
