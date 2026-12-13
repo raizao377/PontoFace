@@ -24,6 +24,8 @@ class ValidateLocationTest extends TestCase
             'maximum_accuracy_meters' => 20,
         ]);
 
+        $user->terminals()->attach($terminal);
+
         $this->postJson('/api/location/validate', [
             'terminal_id' => $terminal->id,
             'latitude' => -23.5505,
@@ -51,6 +53,8 @@ class ValidateLocationTest extends TestCase
             'radius_meters' => 100,
             'maximum_accuracy_meters' => 20,
         ]);
+
+        $user->terminals()->attach($terminal);
 
         $this->postJson('/api/location/validate', [
             'terminal_id' => $terminal->id,
@@ -84,6 +88,8 @@ class ValidateLocationTest extends TestCase
             'maximum_accuracy_meters' => 20,
         ]);
 
+        $user->terminals()->attach($terminal);
+
         $this->postJson('/api/location/validate', [
             'terminal_id' => $terminal->id,
             'latitude' => -23.5505,
@@ -102,5 +108,97 @@ class ValidateLocationTest extends TestCase
             'terminal_id' => $terminal->id,
             'reason' => 'mock_location',
         ]);
+    }
+
+    public function test_low_accuracy_location_is_blocked(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $terminal = Terminal::factory()->create([
+            'latitude' => -23.5505,
+            'longitude' => -46.6333,
+            'radius_meters' => 100,
+            'maximum_accuracy_meters' => 20,
+        ]);
+
+        $user->terminals()->attach($terminal);
+
+        $this->postJson('/api/location/validate', [
+            'terminal_id' => $terminal->id,
+            'latitude' => -23.5505,
+            'longitude' => -46.6333,
+            'accuracy_meters' => 25,
+            'is_mock_location' => false,
+        ])
+            ->assertOk()
+            ->assertJson([
+                'allowed' => false,
+                'reason' => 'low_accuracy',
+            ]);
+
+        $this->assertDatabaseHas('blocked_location_attempts', [
+            'user_id' => $user->id,
+            'terminal_id' => $terminal->id,
+            'reason' => 'low_accuracy',
+        ]);
+    }
+
+    public function test_inactive_terminal_is_blocked(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $terminal = Terminal::factory()->create([
+            'latitude' => -23.5505,
+            'longitude' => -46.6333,
+            'radius_meters' => 100,
+            'maximum_accuracy_meters' => 20,
+            'active' => false,
+        ]);
+
+        $user->terminals()->attach($terminal);
+
+        $this->postJson('/api/location/validate', [
+            'terminal_id' => $terminal->id,
+            'latitude' => -23.5505,
+            'longitude' => -46.6333,
+            'accuracy_meters' => 10,
+            'is_mock_location' => false,
+        ])
+            ->assertOk()
+            ->assertJson([
+                'allowed' => false,
+                'reason' => 'terminal_inactive',
+            ]);
+
+        $this->assertDatabaseHas('blocked_location_attempts', [
+            'user_id' => $user->id,
+            'terminal_id' => $terminal->id,
+            'reason' => 'terminal_inactive',
+        ]);
+    }
+
+    public function test_terminal_not_assigned_to_user_is_forbidden(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $terminal = Terminal::factory()->create([
+            'latitude' => -23.5505,
+            'longitude' => -46.6333,
+            'radius_meters' => 100,
+            'maximum_accuracy_meters' => 20,
+        ]);
+
+        $this->postJson('/api/location/validate', [
+            'terminal_id' => $terminal->id,
+            'latitude' => -23.5505,
+            'longitude' => -46.6333,
+            'accuracy_meters' => 10,
+            'is_mock_location' => false,
+        ])->assertForbidden();
+
+        $this->assertDatabaseCount('blocked_location_attempts', 0);
     }
 }

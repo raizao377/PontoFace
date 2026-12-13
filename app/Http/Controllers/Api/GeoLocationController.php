@@ -6,7 +6,6 @@ use App\Domain\Geo\GeofenceResult;
 use App\Domain\Geo\GeofenceValidator;
 use App\Http\Controllers\Controller;
 use App\Models\Geo\BlockedLocationAttempt;
-use App\Models\Geo\Terminal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,7 +19,13 @@ class GeoLocationController extends Controller
             'terminal_id' => ['required', 'integer', 'exists:terminals,id'],
         ]);
 
-        $terminal = Terminal::query()->findOrFail($terminalPayload['terminal_id']);
+        $terminal = $request->user()
+            ->terminals()
+            ->find($terminalPayload['terminal_id']);
+
+        if ($terminal === null) {
+            abort(403, 'Terminal is not available for this user.');
+        }
 
         $payload = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
