@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\GeoLocationController;
 use App\Http\Controllers\Api\ServerTimeController;
+use App\Http\Controllers\Api\TerminalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     });
 
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/terminals', [TerminalController::class, 'index']);
     Route::post('/location/validate', [GeoLocationController::class, 'validateLocation']);
 });
 
