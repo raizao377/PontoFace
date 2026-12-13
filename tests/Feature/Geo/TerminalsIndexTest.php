@@ -17,6 +17,11 @@ class TerminalsIndexTest extends TestCase
         $this->getJson('/api/terminals')->assertUnauthorized();
     }
 
+    public function test_unauthenticated_request_without_json_header_returns_unauthorized(): void
+    {
+        $this->get('/api/terminals')->assertUnauthorized();
+    }
+
     public function test_returns_only_active_terminals_linked_to_the_user(): void
     {
         $user = User::factory()->create();
