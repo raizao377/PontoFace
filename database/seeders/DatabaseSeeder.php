@@ -17,14 +17,28 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $administrator = User::query()->firstOrCreate(
+            ['email' => 'admin@pontogeo.test'],
+            [
+                'name' => 'Administrador',
+                'password' => 'password',
+                'role' => User::ROLE_ADMIN,
+                'email_verified_at' => now(),
+            ],
+        );
 
-        User::factory()->admin()->create([
-            'name' => 'Administrador',
-            'email' => 'admin@pontogeo.test',
-        ]);
+        User::query()->firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+                'role' => User::ROLE_EMPLOYEE,
+                'email_verified_at' => now(),
+            ],
+        );
+
+        if (! $administrator->wasRecentlyCreated) {
+            $this->command?->info('Administrator user already exists: admin@pontogeo.test');
+        }
     }
 }
