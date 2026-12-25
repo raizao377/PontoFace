@@ -21,6 +21,7 @@ class GeoLocationController extends Controller
 
         $terminal = $request->user()
             ->terminals()
+            ->where('terminals.empresa_id', $request->user()->empresa_id)
             ->find($terminalPayload['terminal_id']);
 
         if ($terminal === null) {

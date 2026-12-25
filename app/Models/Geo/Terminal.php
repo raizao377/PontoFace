@@ -2,14 +2,16 @@
 
 namespace App\Models\Geo;
 
+use App\Models\Empresa;
 use App\Models\User;
 use Database\Factories\Geo\TerminalFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['name', 'latitude', 'longitude', 'radius_meters', 'maximum_accuracy_meters', 'active'])]
+#[Fillable(['empresa_id', 'name', 'latitude', 'longitude', 'radius_meters', 'maximum_accuracy_meters', 'active'])]
 class Terminal extends Model
 {
     /** @use HasFactory<TerminalFactory> */
@@ -21,5 +23,13 @@ class Terminal extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Empresa, $this>
+     */
+    public function empresa(): BelongsTo
+    {
+        return $this->belongsTo(Empresa::class);
     }
 }

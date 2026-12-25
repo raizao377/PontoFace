@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['empresa_id', 'user_id', 'device_id', 'nonce', 'action', 'expires_at', 'used_at'])]
+#[Fillable(['empresa_id', 'user_id', 'terminal_id', 'device_id', 'nonce', 'action', 'expires_at', 'used_at'])]
 class FaceChallenge extends Model
 {
     /** @use HasFactory<FaceChallengeFactory> */
@@ -30,10 +30,8 @@ class FaceChallenge extends Model
     public static function actions(): array
     {
         return [
-            self::ACTION_BLINK,
             self::ACTION_TURN_LEFT,
             self::ACTION_TURN_RIGHT,
-            self::ACTION_SMILE,
         ];
     }
 
@@ -65,13 +63,19 @@ class FaceChallenge extends Model
 
     public function consume(): bool
     {
-        if (! $this->isUsable()) {
-            return false;
+        $usedAt = now();
+
+        $consumed = static::query()
+            ->whereKey($this->getKey())
+            ->whereNull('used_at')
+            ->where('expires_at', '>', $usedAt)
+            ->update(['used_at' => $usedAt]);
+
+        if ($consumed === 1) {
+            $this->used_at = $usedAt;
         }
 
-        $this->used_at = now();
-
-        return $this->save();
+        return $consumed === 1;
     }
 
     /**

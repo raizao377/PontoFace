@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Geo\Terminals\Schemas;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class TerminalForm
 {
@@ -13,6 +15,13 @@ class TerminalForm
     {
         return $schema
             ->components([
+                Select::make('empresa_id')
+                    ->label('Empresa')
+                    ->relationship('empresa', 'name')
+                    ->required()
+                    ->searchable()
+                    ->preload()
+                    ->live(),
                 TextInput::make('name')
                     ->label('Nome')
                     ->required()
@@ -43,10 +52,16 @@ class TerminalForm
                     ->default(true),
                 Select::make('users')
                     ->label('Colaboradores')
-                    ->relationship('users', 'name')
+                    ->relationship(
+                        'users',
+                        'name',
+                        modifyQueryUsing: fn (Builder $query, Get $get): Builder => $query
+                            ->where('empresa_id', $get('empresa_id') ?? 0),
+                    )
                     ->multiple()
                     ->preload()
-                    ->searchable(),
+                    ->searchable()
+                    ->disabled(fn (Get $get): bool => blank($get('empresa_id'))),
             ]);
     }
 }

@@ -4,10 +4,13 @@ namespace App\Models\Ponto;
 
 use App\Domain\Empresa\CurrentEmpresa;
 use App\Models\Concerns\BelongsToEmpresa;
+use App\Models\Geo\Terminal;
+use App\Models\User;
 use Database\Factories\Ponto\TimeEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 #[Fillable(['empresa_id', 'user_id', 'terminal_id', 'device_id', 'recorded_at', 'match_score'])]
@@ -25,6 +28,22 @@ class TimeEntry extends Model
             'recorded_at' => 'datetime',
             'match_score' => 'float',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Terminal, $this>
+     */
+    public function terminal(): BelongsTo
+    {
+        return $this->belongsTo(Terminal::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     protected static function booted(): void
