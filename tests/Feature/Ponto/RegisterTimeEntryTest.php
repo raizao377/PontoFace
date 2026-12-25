@@ -218,7 +218,7 @@ class RegisterTimeEntryTest extends TestCase
             terminal: $terminal,
             deviceId: $deviceId,
             challenge: $challenge,
-            photo: 'base64-photo',
+            photos: ['base64-photo-1', 'base64-photo-2'],
             latitude: -23.5505,
             longitude: -46.6333,
             accuracyMeters: 10.0,

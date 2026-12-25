@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Users\Schemas;
 use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserForm
 {
@@ -13,6 +15,13 @@ class UserForm
     {
         return $schema
             ->components([
+                Select::make('empresa_id')
+                    ->label('Empresa')
+                    ->relationship('empresa', 'name')
+                    ->required()
+                    ->searchable()
+                    ->preload()
+                    ->live(),
                 TextInput::make('name')
                     ->label('Nome')
                     ->required()
@@ -36,10 +45,16 @@ class UserForm
                     ->default(User::ROLE_EMPLOYEE),
                 Select::make('terminals')
                     ->label('Terminais permitidos')
-                    ->relationship('terminals', 'name')
+                    ->relationship(
+                        'terminals',
+                        'name',
+                        modifyQueryUsing: fn (Builder $query, Get $get): Builder => $query
+                            ->where('empresa_id', $get('empresa_id') ?? 0),
+                    )
                     ->multiple()
                     ->preload()
-                    ->searchable(),
+                    ->searchable()
+                    ->disabled(fn (Get $get): bool => blank($get('empresa_id'))),
             ]);
     }
 }

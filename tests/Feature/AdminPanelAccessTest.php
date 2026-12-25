@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Empresa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -12,7 +13,8 @@ class AdminPanelAccessTest extends TestCase
 
     public function test_admin_can_access_the_panel_and_registration_pages(): void
     {
-        $admin = User::factory()->admin()->create();
+        $empresa = Empresa::factory()->create();
+        $admin = User::factory()->admin()->create(['empresa_id' => $empresa->id]);
 
         $this->actingAs($admin)->get('/admin')->assertOk();
         $this->actingAs($admin)->get('/admin/geo/terminals')->assertOk();

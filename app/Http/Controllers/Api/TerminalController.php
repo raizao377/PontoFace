@@ -12,6 +12,7 @@ class TerminalController extends Controller
     {
         $terminals = $request->user()
             ->terminals()
+            ->where('terminals.empresa_id', $request->user()->empresa_id)
             ->where('terminals.active', true)
             ->orderBy('terminals.name')
             ->get([

@@ -27,17 +27,24 @@
 - Solicitação da permissão de localização, obtenção da precisão e detecção de mock location.
 - Tela vermelha com "Fora da área permitida" quando a validação é bloqueada.
 - A câmera não abre fora da área.
+- Fluxo de captura facial e envio de registro de ponto (`POST /api/face/challenges`, `POST /api/time-entries`).
+- Histórico de registros no app (`GET /api/time-entries`).
 - 6 testes de widget.
+
+### Ponto / Face (F3)
+
+- Desafio facial (`/api/face/challenges`) e registro de ponto (`/api/time-entries`) implementados.
+- `RegisterTimeEntry` valida desafio, geofence e verificação facial antes de gravar.
+- Histórico de registros no painel Filament (somente leitura).
 
 ## Ponto de parada
 
-Nenhuma abertura de câmera existe nesta etapa: o fluxo termina após a validação do geofence.
+Fluxo F3 implementado no código (WIP na branch); validar integração ponta-a-ponta com serviço facial/ambiente.
 
 ## Próximo ciclo
 
-1. Captura facial na câmera somente quando `allowed = true`.
-2. Envio e armazenamento do registro de ponto com terminal e coordenadas.
-3. Histórico de registros no app e no painel.
+1. Consolidar/validar F3 em ambiente (serviço facial, device real) e cobrir gaps de testes.
+2. Evoluir histórico (filtros/período/exportação) conforme necessidade operacional.
 
 ## Contrato atual da API
 

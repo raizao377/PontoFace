@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Geo\Terminals\Pages\CreateTerminal;
 use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Models\Empresa;
 use App\Models\Geo\Terminal;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -15,19 +16,23 @@ class AdminPanelManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    private Empresa $empresa;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         Filament::setCurrentPanel('admin');
 
-        $this->actingAs(User::factory()->admin()->create());
+        $this->empresa = Empresa::factory()->create();
+        $this->actingAs(User::factory()->admin()->create(['empresa_id' => $this->empresa->id]));
     }
 
     public function test_terminal_can_be_created(): void
     {
         Livewire::test(CreateTerminal::class)
             ->fillForm([
+                'empresa_id' => $this->empresa->id,
                 'name' => 'Matriz',
                 'latitude' => -23.5505,
                 'longitude' => -46.6333,
@@ -42,15 +47,17 @@ class AdminPanelManagementTest extends TestCase
             'name' => 'Matriz',
             'radius_meters' => 100,
             'active' => true,
+            'empresa_id' => $this->empresa->id,
         ]);
     }
 
     public function test_collaborator_can_be_created_and_linked_to_terminals(): void
     {
-        $terminal = Terminal::factory()->create();
+        $terminal = Terminal::factory()->create(['empresa_id' => $this->empresa->id]);
 
         Livewire::test(CreateUser::class)
             ->fillForm([
+                'empresa_id' => $this->empresa->id,
                 'name' => 'Colaborador Teste',
                 'email' => 'colaborador@pontogeo.test',
                 'password' => 'password',
@@ -64,6 +71,7 @@ class AdminPanelManagementTest extends TestCase
             ->where('email', 'colaborador@pontogeo.test')
             ->firstOrFail();
 
+        $this->assertSame($this->empresa->id, $user->empresa_id);
         $this->assertTrue(
             $user->terminals()->whereKey($terminal->id)->exists(),
         );
